@@ -459,7 +459,7 @@ function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;t+=
  const pad=n=>String(n).padStart(5,'0');
  ctx.textAlign='right';ctx.fillText((hi?'HI '+pad(hi)+'   ':'')+pad(score),W-W*.1,G-62);
  if(st==='idle'||(st==='ko'&&stT>.7)){ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,'+(.35+.15*Math.sin(t*3))+')';
-  if(st==='idle')ctx.fillText('space or tap to run',cx+34,G-10);else{ctx.textAlign='center';ctx.fillText('tap to go again',cx+14,G-64)}}
+  if(st==='idle')ctx.fillText('space or tap to run',cx+34,G-10);else{ctx.textAlign='center';ctx.fillText('tap to play again',cx+14,G-64)}}
  if(vis)raf=requestAnimationFrame(frame)}
 function wake(){if(vis&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
 new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!img.src)img.src='chicken-run.webp'},{rootMargin:'800px 0px'}).observe(zone);
@@ -521,7 +521,7 @@ function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;t+=
  const pad=n=>String(n).padStart(5,'0');
  ctx.textAlign='right';ctx.fillText((hi?'HI '+pad(hi)+'   ':'')+pad(score),W-W*.1,G-62);
  if(st==='idle'||(st==='ko'&&stT>.7)){ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,'+(.35+.15*Math.sin(t*3))+')';
-  if(st==='idle')ctx.fillText('space or tap to run',cx+34,G-10);else{ctx.textAlign='center';ctx.fillText('tap to go again',cx+14,G-64)}}
+  if(st==='idle')ctx.fillText('space or tap to run',cx+34,G-10);else{ctx.textAlign='center';ctx.fillText('tap to play again',cx+14,G-64)}}
  if(vis)raf=requestAnimationFrame(frame)}
 function wake(){if(vis&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
 new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!img.src)img.src='chicken-run.webp'},{rootMargin:'800px 0px'}).observe(zone);
