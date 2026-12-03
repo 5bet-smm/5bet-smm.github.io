@@ -366,15 +366,17 @@ for(let i=0;i<15000;i++){
  if(R()<.06)c=P[4];else if(R()<.05)c=P[3];
  c=mix(c,[1,1,1],.4);put(p,c,R(),rn(.5,1.2)*(k>1?.8:1));
 }
-const N=10;
+const N=24;
 const VS=`attribute vec3 aP,aC;attribute vec2 aS;
 uniform mat3 uR;uniform float uT,uK,uA,uPs,uF;uniform vec2 uC;uniform vec3 uM[${N}];varying vec3 vC;varying float vA;
 vec3 fl(vec3 p,float t){return vec3(sin(p.y*1.9+t*.35)+.6*sin(p.z*3.1+p.x*1.3+t*.27),sin(p.x*2.2+t*.31+1.7)+.6*sin(p.z*2.7-t*.29+p.y*.9),sin(p.x*2.9+p.y*1.1+t*.33)+.6*sin(p.y*2.5-t*.37));}
 void main(){vec3 p=aP+.06*fl(aP*1.2,uT)+.018*fl(aP*3.5+3.,uT*1.4);
  vec3 q=uR*p;float w=3.2-q.z;vec2 xy=uC+q.xy*3.2/w*uK/vec2(uA,1.);
  vec2 sp=xy*vec2(uA,1.);float h=aS.x*6.2832;vec2 jit=vec2(cos(h),sin(h));
+ vec2 dir=vec2(0.);float fs=0.;
  for(int i=0;i<${N};i++){vec2 d=sp-uM[i].xy*vec2(uA,1.);float l=length(d)+1e-4;
-  float f=uM[i].z*exp(-l*l/(uF*uF));sp+=(d/l*.75+jit*.55)*f*uF*(.5+aS.x*.9);}
+  float f=uM[i].z*exp(-l*l/(uF*uF));dir+=d/l*f;fs+=f;}
+ if(fs>1e-4){vec2 v=normalize(dir+jit*.35*fs);sp+=v*min(fs,1.)*uF*(.4+aS.x*.5);}
  gl_Position=vec4(sp/vec2(uA,1.),0.,1.);
  gl_PointSize=uPs*aS.y*3.2/w;vC=aC;vA=clamp(.35+.45*(q.z+1.),.2,1.);}`;
 const FS=`precision mediump float;varying vec3 vC;varying float vA;
@@ -390,17 +392,18 @@ let W,H,D;const size=()=>{D=Math.min(devicePixelRatio||1,1.75);W=innerWidth;H=in
 addEventListener('resize',size);size();
 // the cloud stays put; the cursor leaves a fading trail of pushes that scatter the points
 const trail=[],M=new Float32Array(N*3);let mx=0,my=0,lastPush=0,t=0,last=performance.now();
-const push=(x,y)=>{trail.push({x,y,age:0});if(trail.length>N)trail.shift()};
+const str=p=>{const on=Math.min(1,p.age/.6);return on*on*(3-2*on)*Math.exp(-p.age/2.6)};
+let cur=null;const push=(x,y)=>{cur={x,y,age:0};if(trail.length<N){trail.push(cur);return}let k=0;trail.forEach((p,i)=>{if(p.age>trail[k].age)k=i});trail[k]=cur};
 const at=e=>[e.clientX/W*2-1,1-e.clientY/H*2];
 addEventListener('pointermove',e=>{if(!e.clientX&&!e.clientY)return;[mx,my]=at(e);
- const l=trail[trail.length-1];if(!l||Math.hypot(l.x-mx,l.y-my)>.035||t-lastPush>.25){push(mx,my);lastPush=t}else{l.x=mx;l.y=my}},{passive:true});
+ const l=cur;if(!l||Math.hypot(l.x-mx,l.y-my)>.07||t-lastPush>.4){push(mx,my);lastPush=t}else{l.x=mx;l.y=my}},{passive:true});
 addEventListener('pointerdown',e=>{const[x,y]=at(e);push(x,y);lastPush=t},{passive:true});
 function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
- M.fill(0);trail.forEach((p,i)=>{p.age+=dt;const on=Math.min(1,p.age/.18);M[i*3]=p.x;M[i*3+1]=p.y;M[i*3+2]=on*on*(3-2*on)*Math.exp(-p.age/1.6)});
+ M.fill(0);trail.forEach((p,i)=>{p.age+=dt;M[i*3]=p.x;M[i*3+1]=p.y;M[i*3+2]=str(p)});
  const ay=Math.sin(t*.05)*.5,ax=-.2+Math.sin(t*.07)*.08,cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax);
  gl.uniformMatrix3fv(U.uR,false,[cy,sx*sy,-cx*sy,0,cx,sx,sy,-sx*cy,cx*cy]);
  const wide=W>820;gl.uniform1f(U.uT,t);gl.uniform1f(U.uA,W/H);gl.uniform1f(U.uK,Math.min(W,H)/H*(wide?.95:1.05));
- gl.uniform2f(U.uC,wide?.22:0,wide?-.05:-.15);gl.uniform1f(U.uF,.22);gl.uniform1f(U.uPs,2.1*D);gl.uniform3fv(U.uM,M);
+ gl.uniform2f(U.uC,wide?.22:0,wide?-.05:-.15);gl.uniform1f(U.uF,.26);gl.uniform1f(U.uPs,2.1*D);gl.uniform3fv(U.uM,M);
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,PTS.length/8);
  if(!still)requestAnimationFrame(draw)}
 requestAnimationFrame(n=>{last=n;draw(n);cv.classList.add('on')});
