@@ -414,6 +414,7 @@ if(still)addEventListener('resize',()=>draw(performance.now()));
 <style>
 #runzone{position:relative;flex:1 1 200px;align-self:stretch;min-height:24px}
 #run{position:absolute;left:0;right:0;bottom:-8px;height:210px;width:100%;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 90%,transparent 100%)}
+@media(max-width:700px){#runzone{flex:1 1 100%;height:96px}#run{-webkit-mask-image:none;mask-image:none}footer{padding-bottom:84px!important}}
 </style>
 <script>
 (()=>{
@@ -422,13 +423,14 @@ const zone=document.createElement('div');zone.id='runzone';
 const cv=document.createElement('canvas');cv.id='run';cv.setAttribute('aria-label','Chicken run mini game: press space or tap to jump');cv.setAttribute('role','img');
 zone.appendChild(cv);logo.after(zone);
 const ctx=cv.getContext('2d');
-const A={"idle":{"w":65,"h":100,"n":15,"ax":32.5,"ay":98,"y":0},"run":{"w":93,"h":95,"n":14,"ax":46.5,"ay":93,"y":100},"air":{"w":67,"h":97,"n":4,"ax":33.5,"ay":95,"y":195},"ko":{"w":100,"h":104,"n":24,"ax":50.0,"ay":102,"y":292},"bar":{"w":95,"h":63,"n":8,"ax":47.5,"ay":61,"y":396}};
+const A={"idle":{"w":66,"h":100,"n":15,"ax":36.0,"ay":97,"y":0},"run":{"w":93,"h":95,"n":14,"ax":46.5,"ay":93,"y":100},"air":{"w":67,"h":97,"n":4,"ax":33.5,"ay":95,"y":195},"ko":{"w":108,"h":104,"n":24,"ax":30.5,"ay":98,"y":292},"bar":{"w":97,"h":63,"n":8,"ax":51.5,"ay":61,"y":396}};
 const img=new Image();let ready=false;img.onload=()=>{ready=true;wake()};
 const KEY='5bet-chicken-hi';let hi=0;try{hi=+localStorage.getItem(KEY)||0}catch(e){}
 let W=0,H=0,D=1,G=0,vis=false,raf=0,last=0;
 const size=()=>{D=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*D|0;cv.height=H*D|0;G=H-13};
 // state
 let st='idle',t=0,stT=0,y=0,vy=0,hold=false,speed=0,dist=0,obs=[],next=0,ground=0,score=0,rf=0;
+const touch=matchMedia('(pointer:coarse)').matches;
 const X=()=>Math.max(34,Math.min(70,W*.08));
 const base=()=>Math.max(210,Math.min(360,W*.36));
 function reset(){st='run';stT=0;y=0;vy=0;dist=0;score=0;obs=[];speed=base();next=W+40;}
@@ -454,12 +456,12 @@ function frame(now){raf=0;const dt=Math.min(st==='run'?.05:.12,(now-last)/1000||
  const cx=X();
  if(st==='idle')draw('idle',t*8|0,cx,G+2);
  else if(st==='run'){const lift=y<0?0:7*Math.sin(Math.PI*((rf%A.run.n)/A.run.n));const k=Math.max(.3,1+(y-lift)/160);ctx.fillStyle='rgba(0,0,30,'+(.28*k)+')';ctx.beginPath();ctx.ellipse(cx+2,G+3,16*k,3.5*k,0,0,7);ctx.fill();draw(y<0?'air':'run',y<0?(vy<-250?0:vy<0?1:vy<250?2:3):(rf|0),cx,G+2+y-lift)}
- else{const f=stT<.6?stT*16|0:10+((stT-.6)*10|0)%14;draw('ko',Math.min(f,23),cx-16,G+2)}
+ else{const f=stT<.44?stT*16|0:7+((stT-.44)*10|0)%17;draw('ko',Math.min(f,23),cx,G+2)}
  ctx.font='600 12px "Jakarta",system-ui,sans-serif';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(255,255,255,.55)';
  const pad=n=>String(n).padStart(5,'0');
  ctx.textAlign='right';ctx.fillText((hi?'HI '+pad(hi)+'   ':'')+pad(score),W-W*.1,G-62);
  if(st==='idle'||(st==='ko'&&stT>.7)){ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,'+(.35+.15*Math.sin(t*3))+')';
-  if(st==='idle')ctx.fillText('space or tap to run',cx+34,G-10);else{ctx.textAlign='center';ctx.fillText('tap to play again',cx+14,G-64)}}
+  if(st==='idle')ctx.fillText(touch?'tap to run':'space or tap to run',cx+34,G-10);else{ctx.textAlign='center';ctx.fillText('tap to play again',cx+30,G-64)}}
  if(vis)raf=st==='idle'?(setTimeout(()=>{raf=vis?requestAnimationFrame(frame):0},60),-1):requestAnimationFrame(frame)}
 function wake(){if(vis&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
 new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!img.src)img.src='chicken-run.webp'},{rootMargin:'800px 0px'}).observe(zone);
