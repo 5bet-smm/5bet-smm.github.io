@@ -474,5 +474,54 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();hold=true;jump();wake()
 addEventListener('pointerup',()=>hold=false);addEventListener('blur',()=>hold=false);
 })();
 </script>
+<!-- phone fold: on narrow screens each section collapses to its title; tap a title to open it. Desktop is untouched -->
+<style>
+@media(max-width:700px){
+ section.mfold{padding-top:0}
+ section.mfold .wrap{border-top:1px solid var(--rule)}
+ section.mfold:first-of-type{margin-top:44px}
+ section.mfold h2{position:relative;margin:0;padding:20px 44px 20px 0;font-size:30px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ section.mfold h2::before{content:attr(data-eyebrow);display:block;margin-bottom:8px;font:700 11.5px/1 "Jakarta",system-ui,sans-serif;letter-spacing:.09em;color:var(--faint)}
+ section.mfold h2::after{content:"";position:absolute;right:6px;top:50%;width:11px;height:11px;margin-top:-3px;border-right:2px solid rgba(255,255,255,.7);border-bottom:2px solid rgba(255,255,255,.7);transform:rotate(45deg);transition:transform .4s var(--ease)}
+ section.mfold.open h2::after{transform:translateY(5px) rotate(-135deg)}
+ section.mfold h2:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
+ section.mfold:not(.open) .wrap>*:not(:first-child),section.mfold:not(.open) .wrap>:first-child>*:not(h2){display:none}
+ section.mfold:not(.open)::before,section.mfold:not(.open) .light{display:none}
+ section.mfold.open{padding-bottom:36px}
+ section.mfold.open .wrap>:first-child{margin-bottom:22px}
+ .mo.mfold h3{position:relative;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .mo.mfold h3::after{content:"";position:absolute;right:4px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2px solid rgba(255,255,255,.7);border-bottom:2px solid rgba(255,255,255,.7);transform:rotate(45deg);transition:transform .4s var(--ease)}
+ .mo.mfold.open h3::after{transform:translateY(5px) rotate(-135deg)}
+ .mo.mfold.open h3{margin-bottom:14px}
+ .mo.mfold:not(.open) .grp{display:none}
+ .mo.mfold{padding:16px 18px}
+ footer{margin-top:56px!important}
+}
+</style>
+<script>
+(()=>{
+const mq=matchMedia('(max-width:700px)');
+const NAMES={goal:'Why',funnel:'Funnel',channels:'Channels',mix:'Content mix',sprints:'Sprints',campaigns:'Campaigns',measure:'Metrics',rules:'Rules',linkedin:'LinkedIn'};
+const items=[...document.querySelectorAll('section[id]')].map(el=>({el,head:el.querySelector('h2')}))
+ .concat([...document.querySelectorAll('.mo')].map(el=>({el,head:el.querySelector('h3')}))).filter(x=>x.head);
+const set=(x,open)=>{x.el.classList.toggle('open',open);if(mq.matches)x.head.setAttribute('aria-expanded',open)};
+const toggle=x=>{if(mq.matches)set(x,!x.el.classList.contains('open'))};
+items.forEach((x,i)=>{
+ if(x.el.id&&NAMES[x.el.id])x.head.dataset.eyebrow=NAMES[x.el.id].toUpperCase();
+ x.head.addEventListener('click',()=>toggle(x));
+ x.head.addEventListener('keydown',e=>{if(mq.matches&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();toggle(x)}});
+});
+const apply=()=>items.forEach(x=>{const on=mq.matches;x.el.classList.toggle('mfold',on);
+ if(on){x.head.setAttribute('role','button');x.head.tabIndex=0;x.head.setAttribute('aria-expanded',x.el.classList.contains('open'))}
+ else{x.head.removeAttribute('role');x.head.removeAttribute('tabindex');x.head.removeAttribute('aria-expanded')}});
+// the first month starts open so the season card is not an empty shell
+const first=items.find(x=>x.el.classList.contains('mo'));if(first)first.el.classList.add('open');
+apply();mq.addEventListener('change',apply);
+// links to a section open it first, so "See the sprints" lands on content, not a closed title
+const openHash=h=>{if(!mq.matches||!h||h.length<2)return;const x=items.find(x=>'#'+x.el.id===h);if(x){set(x,true);requestAnimationFrame(()=>x.el.scrollIntoView())}};
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a)openHash(a.getAttribute('href'))});
+openHash(location.hash);
+})();
+</script>
 </body>
 </html>
