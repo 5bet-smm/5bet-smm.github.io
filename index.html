@@ -459,7 +459,7 @@ function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;t+=
  const pad=n=>String(n).padStart(5,'0');
  ctx.textAlign='right';ctx.fillText((hi?'HI '+pad(hi)+'   ':'')+pad(score),W-W*.1,G-62);
  if(st==='idle'||(st==='ko'&&stT>.7)){ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,'+(.35+.15*Math.sin(t*3))+')';
-  if(st==='idle')ctx.fillText('space or tap to run',cx+34,G-10);else{ctx.textAlign='center';ctx.fillText('tap to play again',cx+14,G-64)}}
+  if(st==='idle')ctx.fillText('space or tap to run',cx+34,G-10);else{ctx.textAlign='center';ctx.fillText('tap to go again',cx+14,G-64)}}
  if(vis)raf=requestAnimationFrame(frame)}
 function wake(){if(vis&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
 new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!img.src)img.src='chicken-run.webp'},{rootMargin:'800px 0px'}).observe(zone);
@@ -496,14 +496,14 @@ const base=()=>Math.max(210,Math.min(360,W*.36));
 function reset(){st='run';stT=0;y=0;vy=0;dist=0;score=0;obs=[];speed=base();next=W+40;}
 function jump(){if(st==='idle'||(st==='ko'&&stT>.7)){reset();vy=-640;return}if(st==='run'&&y===0)vy=-640}
 function spawn(){const two=score>12&&Math.random()<.28;obs.push({x:W+50,n:two?2:1,f:Math.random()*8|0});
- next=speed*(.62+Math.random()*.9)+(two?60:0)}
+ next=speed*(.78+Math.random()*.9)+(two?70:0)}
 function draw(a,f,x,gy,alpha=1){const s=A[a];ctx.globalAlpha=alpha;ctx.drawImage(img,(f%s.n)*s.w,s.y,s.w,s.h,x-s.ax/2,gy-s.ay/2,s.w/2,s.h/2);ctx.globalAlpha=1}
 function hit(){const cx=X(),cy=G+y;for(const o of obs){const w=o.n*40-10,l=o.x-w/2,r=o.x+w/2;
  if(cx+10>l&&cx-12<r&&cy>G-26)return true}return false}
 function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;t+=dt;stT+=dt;
  if(st==='run'){
   speed=Math.min(base()*2.3,speed+dt*(14+speed*.012));dist+=speed*dt;score=dist/40|0;ground=(ground+speed*dt)%24;rf+=dt*(13+speed/60);
-  if(vy<0&&!hold&&vy<-300)vy=-300;vy+=(Math.abs(vy)<160?1250:1900)*dt;y=Math.min(0,y+vy*dt);if(y===0)vy=0;
+  if(vy<0&&!hold&&vy<-430)vy=-430;vy+=(Math.abs(vy)<160?1250:1900)*dt;y=Math.min(0,y+vy*dt);if(y===0)vy=0;
   for(const o of obs)o.x-=speed*dt;obs=obs.filter(o=>o.x>-60);
   next-=speed*dt;if(next<=0)spawn();
   if(hit()){st='ko';stT=0;if(score>hi){hi=score;try{localStorage.setItem(KEY,hi)}catch(e){}}}
@@ -531,7 +531,7 @@ const typing=()=>{const a=document.activeElement;return a&&a!==document.body&&/^
 addEventListener('keydown',e=>{if(!vis||typing()||!(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'))return;e.preventDefault();if(!e.repeat){hold=true;jump();wake()}});
 addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')hold=false});
 cv.addEventListener('pointerdown',e=>{e.preventDefault();hold=true;jump();wake()});
-addEventListener('pointerup',()=>hold=false);
+addEventListener('pointerup',()=>hold=false);addEventListener('blur',()=>hold=false);
 })();
 </script>
 </body>
