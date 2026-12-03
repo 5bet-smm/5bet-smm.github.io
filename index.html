@@ -357,7 +357,7 @@ const PTS=[];
 const put=(p,c,seed,size)=>PTS.push(p[0],p[1],p[2],c[0],c[1],c[2],seed,size);
 // a few soft lumps that bleed into each other, thinning out into loose dust at the edges
 const LUMPS=[[0,0,0,.4],[.55,.28,-.1,.32],[-.5,-.22,.12,.34],[.15,-.55,-.15,.28],[-.3,.48,.05,.26]];
-for(let i=0;i<15000;i++){
+for(let i=0;i<12000;i++){
  const L=LUMPS[i%5==0?0:R()*LUMPS.length|0],k=R()<.22?2.6:1;
  const p=[L[0]+gauss()*L[3]*k,L[1]+gauss()*L[3]*k*.85,L[2]+gauss()*L[3]*k];
  const r=Math.hypot(p[0],p[1]*1.1,p[2]);
@@ -388,7 +388,7 @@ const L={},U={};['aP','aC','aS'].forEach(n=>L[n]=gl.getAttribLocation(pr,n));['u
 const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(PTS),gl.STATIC_DRAW);
 [['aP',3,0],['aC',3,12],['aS',2,24]].forEach(([n,k,off])=>{gl.enableVertexAttribArray(L[n]);gl.vertexAttribPointer(L[n],k,gl.FLOAT,false,32,off)});
 gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-let W,H,D;const size=()=>{D=Math.min(devicePixelRatio||1,1.75);W=innerWidth;H=innerHeight;cv.width=W*D|0;cv.height=H*D|0;gl.viewport(0,0,cv.width,cv.height)};
+let W,H,D;const size=()=>{D=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*D|0;cv.height=H*D|0;gl.viewport(0,0,cv.width,cv.height)};
 addEventListener('resize',size);size();
 // the cloud stays put; the cursor leaves a fading trail of pushes that scatter the points
 const trail=[],M=new Float32Array(N*3);let mx=0,my=0,lastPush=0,t=0,last=performance.now();
@@ -408,68 +408,6 @@ function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  if(!still)requestAnimationFrame(draw)}
 requestAnimationFrame(n=>{last=n;draw(n);cv.classList.add('on')});
 if(still)addEventListener('resize',()=>draw(performance.now()));
-})();
-</script>
-<!-- chicken run: a tiny dino-style runner on the footer line; space, arrow up or tap to jump -->
-<style>
-#runzone{position:relative;flex:1 1 200px;align-self:stretch;min-height:24px}
-#run{position:absolute;left:0;right:0;bottom:-8px;height:150px;width:100%;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 90%,transparent 100%)}
-</style>
-<script>
-(()=>{
-const logo=document.getElementById('footlogo');if(!logo)return;
-const zone=document.createElement('div');zone.id='runzone';
-const cv=document.createElement('canvas');cv.id='run';cv.setAttribute('aria-label','Chicken run mini game: press space or tap to jump');cv.setAttribute('role','img');
-zone.appendChild(cv);logo.after(zone);
-const ctx=cv.getContext('2d');
-const A={idle:{w:61,h:95,n:15,ax:32.9,ay:94,y:0},run:{w:72,h:120,n:13,ax:27.4,ay:118.9,y:95},air:{w:66,h:118,n:3,ax:27.4,ay:118.9,y:215},ko:{w:125,h:118,n:24,ax:34.6,ay:113,y:333},bar:{w:90,h:57,n:8,ax:48.4,ay:56.4,y:451}};
-const img=new Image();let ready=false;img.onload=()=>{ready=true;wake()};
-const KEY='5bet-chicken-hi';let hi=0;try{hi=+localStorage.getItem(KEY)||0}catch(e){}
-let W=0,H=0,D=1,G=0,vis=false,raf=0,last=0;
-const size=()=>{D=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*D|0;cv.height=H*D|0;G=H-13};
-// state
-let st='idle',t=0,stT=0,y=0,vy=0,hold=false,speed=0,dist=0,obs=[],next=0,ground=0,score=0;
-const X=()=>Math.max(34,Math.min(70,W*.08));
-const base=()=>Math.max(210,Math.min(360,W*.36));
-function reset(){st='run';stT=0;y=0;vy=0;dist=0;score=0;obs=[];speed=base();next=W+40;}
-function jump(){if(st==='idle'||(st==='ko'&&stT>.7)){reset();vy=-470;return}if(st==='run'&&y===0)vy=-470}
-function spawn(){const two=score>12&&Math.random()<.28;obs.push({x:W+50,n:two?2:1,f:Math.random()*8|0});
- next=speed*(.62+Math.random()*.9)+(two?60:0)}
-function draw(a,f,x,gy,alpha=1){const s=A[a];ctx.globalAlpha=alpha;ctx.drawImage(img,(f%s.n)*s.w,s.y,s.w,s.h,x-s.ax/2,gy-s.ay/2,s.w/2,s.h/2);ctx.globalAlpha=1}
-function hit(){const cx=X(),cy=G+y;for(const o of obs){const w=o.n*40-10,l=o.x-w/2,r=o.x+w/2;
- if(cx+10>l&&cx-12<r&&cy>G-20)return true}return false}
-function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;t+=dt;stT+=dt;
- if(st==='run'){
-  speed=Math.min(base()*1.9,speed+dt*7);dist+=speed*dt;score=dist/40|0;ground=(ground+speed*dt)%24;
-  if(vy<0&&!hold&&vy<-200)vy=-200;vy+=1750*dt;y=Math.min(0,y+vy*dt);if(y===0)vy=0;
-  for(const o of obs)o.x-=speed*dt;obs=obs.filter(o=>o.x>-60);
-  next-=speed*dt;if(next<=0)spawn();
-  if(hit()){st='ko';stT=0;if(score>hi){hi=score;try{localStorage.setItem(KEY,hi)}catch(e){}}}
- }
- ctx.setTransform(D,0,0,D,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingQuality='high';
- // ground: a faint dashed hairline that slides when running
- ctx.fillStyle='rgba(255,255,255,.16)';for(let gx=-ground;gx<W;gx+=24)ctx.fillRect(gx,G+1,12,1);
- if(!ready)return;
- for(const o of obs)for(let k=0;k<o.n;k++)draw('bar',(o.f+t*12|0),o.x+(k-(o.n-1)/2)*40,G+2);
- const cx=X();
- if(st==='idle')draw('idle',t*8|0,cx,G+2);
- else if(st==='run')draw(y<0?'air':'run',y<0?(vy<0?0:2):(t*speed/14|0),cx,G+2+y);
- else{const f=stT<.6?stT*16|0:10+((stT-.6)*10|0)%14;draw('ko',Math.min(f,23),cx,G+2)}
- ctx.font='600 12px "Jakarta",system-ui,sans-serif';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(255,255,255,.55)';
- const pad=n=>String(n).padStart(5,'0');
- ctx.textAlign='right';ctx.fillText((hi?'HI '+pad(hi)+'   ':'')+pad(score),W-W*.1,G-62);
- if(st==='idle'||(st==='ko'&&stT>.7)){ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,'+(.35+.15*Math.sin(t*3))+')';
-  if(st==='idle')ctx.fillText('space or tap to run',cx+34,G-10);else{ctx.textAlign='center';ctx.fillText('tap to go again',cx+14,G-64)}}
- if(vis)raf=requestAnimationFrame(frame)}
-function wake(){if(vis&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
-new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!img.src)img.src='chicken-run.webp'},{rootMargin:'800px 0px'}).observe(zone);
-new IntersectionObserver(es=>{for(const e of es){vis=e.isIntersecting;if(vis){size();wake()}}}).observe(cv);
-addEventListener('resize',()=>{size();wake()});
-const typing=()=>{const a=document.activeElement;return a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName)};
-addEventListener('keydown',e=>{if(!vis||typing()||!(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'))return;e.preventDefault();if(!e.repeat){hold=true;jump();wake()}});
-addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')hold=false});
-cv.addEventListener('pointerdown',e=>{e.preventDefault();hold=true;jump();wake()});
-addEventListener('pointerup',()=>hold=false);
 })();
 </script>
 <!-- chicken run: a tiny dino-style runner on the footer line; space, arrow up or tap to jump -->
@@ -522,7 +460,7 @@ function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;t+=
  ctx.textAlign='right';ctx.fillText((hi?'HI '+pad(hi)+'   ':'')+pad(score),W-W*.1,G-62);
  if(st==='idle'||(st==='ko'&&stT>.7)){ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,'+(.35+.15*Math.sin(t*3))+')';
   if(st==='idle')ctx.fillText('space or tap to run',cx+34,G-10);else{ctx.textAlign='center';ctx.fillText('tap to play again',cx+14,G-64)}}
- if(vis)raf=requestAnimationFrame(frame)}
+ if(vis)raf=st==='run'?requestAnimationFrame(frame):(setTimeout(()=>{raf=0;wake()},80),-1)}
 function wake(){if(vis&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
 new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!img.src)img.src='chicken-run.webp'},{rootMargin:'800px 0px'}).observe(zone);
 new IntersectionObserver(es=>{for(const e of es){vis=e.isIntersecting;if(vis){size();wake()}}}).observe(cv);
